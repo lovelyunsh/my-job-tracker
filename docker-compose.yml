@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    container_name: employ-offer
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://yunsh:yunsh@shared-postgres:5432/employ_offer
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-employ-offer-secret-key-change-in-production}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-qwe123!@#}
+    networks:
+      - shared-db
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/public/uploads
+
+networks:
+  shared-db:
+    external: true

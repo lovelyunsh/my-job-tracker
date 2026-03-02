@@ -1,0 +1,204 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Application {
+  id             String            @id @default(cuid())
+  companyName    String
+  position       String
+  status         ApplicationStatus @default(PREPARING)
+  deadline       DateTime?
+  salaryInfo     String?
+  jobPostingUrl  String?
+  jobPostingText String?
+  interviewDate  DateTime?
+  result         String?
+  memo           String?
+  remarks        String?
+  coverLetters   CoverLetter[]
+  images         ApplicationImage[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+model ApplicationImage {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  filename      String
+  originalName  String
+  createdAt     DateTime    @default(now())
+
+  @@index([applicationId])
+}
+
+enum ApplicationStatus {
+  PREPARING
+  APPLIED
+  INTERVIEWING
+  ACCEPTED
+  REJECTED
+}
+
+model CoverLetter {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  question      String
+  answer        String?
+  charLimit     Int?
+  isWritten     Boolean     @default(false)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([applicationId])
+}
+
+model Education {
+  id         String   @id @default(cuid())
+  schoolType String   // "고등학교" | "대학교" | "대학원" | "기타"
+  schoolName String
+  major      String?
+  startDate  String?  // "2015.03"
+  endDate    String?  // "2019.02"
+  status     String?  // "졸업" | "재학" | "중퇴" | "휴학"
+  gpa        String?  // "3.8/4.5"
+  note       String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Certification {
+  id           String   @id @default(cuid())
+  name         String
+  issuer       String?
+  acquiredDate String?  // "2020.06"
+  expiryDate   String?
+  note         String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Training {
+  id           String   @id @default(cuid())
+  name         String
+  organization String?
+  startDate    String?
+  endDate      String?
+  description  String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Career {
+  id           String    @id @default(cuid())
+  companyName  String
+  position     String
+  startDate    String?
+  endDate      String?
+  isCurrent    Boolean   @default(false)
+  description  String?
+  achievements String?
+  projects     Project[]
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  category  String   // "프로그래밍 언어" | "프레임워크" | "DB" | "인프라" | "기타"
+  name      String
+  level     String?  // "상" | "중" | "하"
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Award {
+  id        String   @id @default(cuid())
+  name      String
+  issuer    String?
+  date      String?
+  note      String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BasicInfo {
+  id           String   @id @default(cuid())
+  name         String
+  birthDate    String?
+  phone        String?
+  email        String?
+  address      String?
+  githubUrl    String?
+  blogUrl      String?
+  portfolioUrl String?
+  summary      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model MilitaryService {
+  id          String   @id @default(cuid())
+  serviceType String
+  branch      String?
+  startDate   String?
+  endDate     String?
+  rank        String?
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Language {
+  id        String   @id @default(cuid())
+  language  String
+  testName  String?
+  score     String?
+  date      String?
+  note      String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  name        String
+  organization String?
+  startDate   String?
+  endDate     String?
+  description String?
+  role        String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  careerId     String?
+  career       Career?  @relation(fields: [careerId], references: [id])
+  name         String
+  startDate    String?
+  endDate      String?
+  description  String?
+  role         String?
+  achievements String?
+  techStack    String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
